@@ -2,54 +2,53 @@ GenoSecure: A Biometric- and NFC-Authenticated Edge Device for Consent-Driven Ac
 
 Problem Statement
 
-Patient genomic records contain sensitive personal and medical information that must be protected from unauthorized access. Sharing these records with authorized healthcare professionals while ensuring patient identity verification and consent can be challenging. Traditional digital record-sharing methods may not provide an integrated approach combining biometric authentication, NFC-based identification and patient-controlled access. Therefore, a system is needed to support secure and consent-driven access to patient genomic records.
+Genomic records contain highly sensitive personal and medical information that requires secure storage and controlled access. However, sharing these records with authorized healthcare professionals while ensuring patient identity verification and informed consent remains a significant challenge. Conventional record-sharing approaches may lack an integrated mechanism for biometric authentication, patient identification and consent-based access control. This creates a need for a reliable hardware-software solution that enables patients to authorize access to their genomic information while maintaining privacy and data confidentiality.
 
 Description
 
-GenoSecure is a proposed biometric- and NFC-authenticated edge device designed to support consent-driven access to patient genomic records.
+GenoSecure is a proposed biometric- and NFC-authenticated edge computing system designed to facilitate consent-driven access to patient genomic records.
 
-The system uses an ESP32-based edge device integrated with a fingerprint sensor and an NFC card for patient authentication and identification.
+The system integrates an ESP32-based edge device with fingerprint authentication and NFC card identification to establish a patient verification mechanism. The software architecture is designed around Python and the FastAPI framework to facilitate communication between the hardware device and the backend application.
 
-The software component is planned using Python and FastAPI. It will handle communication between the edge device and the backend system, along with authentication requests and access management.
+The proposed workflow involves patient identification through NFC, identity verification using fingerprint authentication, and consent-based authorization before granting access to genomic records. An OLED display is planned to provide device-level interaction and authentication status.
 
-The proposed workflow allows a patient to verify their identity and provide consent before their genomic records are made accessible to authorized healthcare professionals.
-
-GenoSecure aims to improve patient privacy, controlled information sharing and secure access management for sensitive genomic records through hardware and software integration.
+By integrating edge computing, biometric verification, NFC technology and backend access management, GenoSecure aims to strengthen patient privacy and provide a controlled approach to genomic information sharing with authorized healthcare professionals.
 
 Key Features
 
-- Fingerprint-based biometric authentication.
-- NFC card-based patient identification.
-- ESP32-based edge device.
-- Patient consent-driven access workflow.
-- Python and FastAPI-based backend.
-- Hardware and software integration.
-- Controlled access to patient genomic records.
-- OLED display interface for device interaction.
+- Biometric Authentication: Fingerprint-based identity verification.
+- NFC-Based Identification: NFC card integration for patient identification.
+- Edge Computing: ESP32-based hardware architecture for authentication operations.
+- Consent Management: Patient-authorized access to genomic information.
+- Backend Architecture: Python and FastAPI-based backend for communication and access management.
+- Hardware-Software Integration: Coordination between the edge device and backend application.
+- Display Interface: OLED-based display for device status and user interaction.
+- Controlled Data Access: Access to patient genomic records based on authentication and authorization.
 
 Technologies Used
 
 - Programming Language: Python
 - Backend Framework: FastAPI
 - Microcontroller: ESP32
-- Biometric Technology: Fingerprint authentication
-- Identification Technology: NFC card
+- Biometric Technology: Fingerprint Authentication
+- Identification Technology: NFC
 - Display Technology: OLED
 
 Tools Used
 
-- GitHub – Project repository and version management.
+- Git: Version control.
+- GitHub: Source code hosting and project collaboration.
 
 Team Members
 
-Name| Roll Number| Role
-Nisand M| 7376252BT170| ESP32 and NFC hardware integration
-Jegan Udhaya S| 7376252BT141| Backend development and system integration
-Bhakeyalakshmi D| 7376251CS134| Medical data processing and genomic intelligence
-Abarna M| 7376252IT103| Software development
-Navanithakrishnan Vaiyapuri| 7376252BT168| Software development
-Bharaneedharan G| 7376252IT125| Hardware development and OLED integration
+S. No.| Team Member| Roll Number| Responsibility
+1| Nisand M| 7376252BT170| ESP32 and NFC Hardware Integration
+2| Jegan Udhaya S| 7376252BT141| Backend Development and System Integration
+3| Bhakeyalakshmi D| 7376251CS134| Medical Data Processing and Genomic Intelligence
+4| Abarna M| 7376252IT103| Software Development
+5| Navanithakrishnan Vaiyapuri| 7376252BT168| Software Development
+6| Bharaneedharan G| 7376252IT125| Hardware Development and OLED Integration
 
 How to Run
 
-To be added.
+Implementation and execution instructions will be added as the project development progresses.
