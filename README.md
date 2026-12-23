@@ -1,54 +1,72 @@
-GenoSecure: A Biometric- and NFC-Authenticated Edge Device for Consent-Driven Access to Patient Genomic Records
+# GenoSecure — STRIVE HackSprint Phase 2 Prototype
 
-Problem Statement
+**Official Title:** *GenoSecure: A Biometric- and NFC-Authenticated Edge Device for Consent-Driven Access to Patient Genomic Records*  
+*(Legacy baseline files under `genebridge/backend/app.py`, `firmware/genebridge.ino`, and `wokwi/` are preserved untouched for backward compatibility.)*
 
-Genomic records contain highly sensitive personal and medical information that requires secure storage and controlled access. However, sharing these records with authorized healthcare professionals while ensuring patient identity verification and informed consent remains a significant challenge. Conventional record-sharing approaches may lack an integrated mechanism for biometric authentication, patient identification and consent-based access control. This creates a need for a reliable hardware-software solution that enables patients to authorize access to their genomic information while maintaining privacy and data confidentiality.
+> **Prototype Honesty Notice:** All patient, doctor, and genomic data in this repository is **100% synthetic/fictional**. Fingerprint verification is currently implemented as a **simulated / hardware-ready interface** because no physical fingerprint sensor was present in the uploaded BoM/files.
 
-Description
+---
 
-GenoSecure is a proposed biometric- and NFC-authenticated edge computing system designed to facilitate consent-driven access to patient genomic records.
+## Quick Start (One Command in VS Code or Terminal)
 
-The system integrates an ESP32-based edge device with fingerprint authentication and NFC card identification to establish a patient verification mechanism. The software architecture is designed around Python and the FastAPI framework to facilitate communication between the hardware device and the backend application.
+```powershell
+pip install -r requirements.txt
+python backend/run_genosecure.py
+```
 
-The proposed workflow involves patient identification through NFC, identity verification using fingerprint authentication, and consent-based authorization before granting access to genomic records. An OLED display is planned to provide device-level interaction and authentication status.
+Open in your browser:
+- **Portal:** http://127.0.0.1:8000/
+- **Patient Dashboard:** http://127.0.0.1:8000/patient
+- **Doctor Dashboard:** http://127.0.0.1:8000/doctor
+- **Simulation Console (Scenarios A–F):** http://127.0.0.1:8000/simulator
+- **Swagger API Docs:** http://127.0.0.1:8000/docs
 
-By integrating edge computing, biometric verification, NFC technology and backend access management, GenoSecure aims to strengthen patient privacy and provide a controlled approach to genomic information sharing with authorized healthcare professionals.
+### Demo Accounts (Synthetic Only)
+- **Patients:** `arun@demo.local` (`04A1B2C3`), `meena@demo.local` (`04D4E5F6`), `karthik@demo.local` (`04778899`) — password: `PatientDemo@123`
+- **Authorized Doctors:** `priya@demo.local`, `ravi@demo.local` — password: `DoctorDemo@123`
+- **Unauthorized Doctor (Scenario E):** `unauth@demo.local` — password: `DoctorDemo@123`
+- **Default Edge Device Key:** `terminal-demo-key` (override via `GENOSECURE_DEVICE_KEY`)
 
-Key Features
+---
 
-- Biometric Authentication: Fingerprint-based identity verification.
-- NFC-Based Identification: NFC card integration for patient identification.
-- Edge Computing: ESP32-based hardware architecture for authentication operations.
-- Consent Management: Patient-authorized access to genomic information.
-- Backend Architecture: Python and FastAPI-based backend for communication and access management.
-- Hardware-Software Integration: Coordination between the edge device and backend application.
-- Display Interface: OLED-based display for device status and user interaction.
-- Controlled Data Access: Access to patient genomic records based on authentication and authorization.
+## Run All Automated Tests (27 Tests)
+```powershell
+python -m pytest backend/test_app.py backend/tests/test_genosecure.py -v
+```
+See actual executed results in [`documentation/TEST_RESULTS.md`](documentation/TEST_RESULTS.md).
 
-Technologies Used
+---
 
-- Programming Language: Python
-- Backend Framework: FastAPI
-- Microcontroller: ESP32
-- Biometric Technology: Fingerprint Authentication
-- Identification Technology: NFC
-- Display Technology: OLED
+## Project Structure & Key Deliverables
 
-Tools Used
+| Folder / File | Description |
+|---|---|
+| `backend/genosecure/` | Modular FastAPI backend (`scrypt` auth, signed bearer tokens, RBAC, replay protection, least-privilege consent, audit logging) |
+| `backend/app.py`, `backend/test_app.py` | Preserved original GeneBridge prototype & 12 legacy tests |
+| `backend/database_schema.md` | Relational schema & Mermaid ER diagram |
+| `frontend/patient/`, `frontend/doctor/` | Responsive Patient & Doctor Dashboards (offline-ready HTML/CSS/JS) |
+| `simulation/` | Interactive Scenario A–F software simulation console & JSON definitions |
+| `hardware/esp32_code/` | Modular ESP32 firmware (PN532 I2C, OLED, LEDs/buzzer, simulated/hw-ready biometric interface, fail-closed HTTP client) |
+| `hardware/CIRCUIT_DESIGN.md` | Electrical design, I2C address check, power safety & BoM status |
+| `hardware/circuit_design/circuit_schematic.svg` | Visual schematic diagram |
+| `hardware/pin_connections/PIN_MAP.md` | Pin mapping table |
+| `wokwi/` & `firmware/` | Preserved Wokwi circuit files (`SIM_MODE 1`) & original sketch |
+| `CAD/` | Editable `.scad`, Python STL generator, binary `.stl` files & orthographic blueprint PNG |
+| `dataset/` | Synthetic CSV datasets (`sample_patients.csv`, `sample_doctors.csv`, `sample_access_logs.csv`) |
+| `documentation/` | Audit, Architecture, Workflow, API Docs, Test Plan/Results, Field Visit template, Team Tracker, Feasibility, 32 Technical Q&As |
+| `demo/video_script.md` | 2–3 minute HackSprint demonstration script & recording checklist |
 
-- Git: Version control.
-- GitHub: Source code hosting and project collaboration.
+---
 
-Team Members
-
-S. No.| Team Member| Roll Number| Responsibility
-1| Nisand M| 7376252BT170| ESP32 and NFC Hardware Integration
-2| Jegan Udhaya S| 7376252BT141| Backend Development and System Integration
-3| Bhakeyalakshmi D| 7376251CS134| Medical Data Processing and Genomic Intelligence
-4| Abarna M| 7376252IT103| Software Development
-5| Navanithakrishnan Vaiyapuri| 7376252BT168| Software Development
-6| Bharaneedharan G| 7376252IT125| Hardware Development and OLED Integration
-
-How to Run
-
-Implementation and execution instructions will be added as the project development progresses.
+## Key Documentation Links
+- [Project Audit](documentation/PROJECT_AUDIT.md)
+- [System Architecture & Diagrams](documentation/ARCHITECTURE.md)
+- [Workflows (Scenarios A–F)](documentation/SYSTEM_WORKFLOW.md)
+- [API Documentation](documentation/API_DOCUMENTATION.md)
+- [Circuit Design](hardware/CIRCUIT_DESIGN.md)
+- [CAD & Fabrication Guide](CAD/README.md)
+- [Test Plan](documentation/TEST_PLAN.md) & [Actual Test Results](documentation/TEST_RESULTS.md)
+- [Field Visit Template](documentation/FIELD_VISIT.md)
+- [Team Contribution Tracker](documentation/TEAM_CONTRIBUTION.md)
+- [Feasibility & Limitations](documentation/FEASIBILITY_AND_LIMITATIONS.md)
+- [32 Technical Q&As & Pitches](documentation/TECHNICAL_QA.md)

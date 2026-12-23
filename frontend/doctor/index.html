@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GeneBridge — Doctor Clinical Review Dashboard</title>
+  <link rel="stylesheet" href="/static/frontend/shared/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">GB</span> GeneBridge · Doctor</a>
+    <div class="topbar-right">
+      <nav class="nav-links">
+        <a href="/" data-i18n="nav_portal">Portal</a>
+        <a href="/patient" data-i18n="nav_patient">Patient Dashboard</a>
+        <a class="active" href="/doctor" data-i18n="nav_doctor">Doctor Dashboard</a>
+        <a href="/simulator" data-i18n="nav_sim">NFC Simulator</a>
+        <a href="/docs" data-i18n="nav_docs">API Docs</a>
+      </nav>
+      <select class="lang-select" id="doctor-lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ta">தமிழ்</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </div>
+  </header>
+  <div class="banner">Doctors cannot approve patient consent. Records unlock <strong>only after NFC + Biometric* + Patient Consent</strong>. Educational references are <strong>not</strong> diagnoses.</div>
+
+  <!-- Auth View -->
+  <main id="auth-view" class="container">
+    <div class="grid grid-2">
+      <div class="card">
+        <h2 data-i18n="signin_doctor">Doctor Sign In</h2>
+        <form id="doc-login-form">
+          <label for="doc-email">Email</label>
+          <input id="doc-email" type="email" value="priya@demo.local" required />
+          <label for="doc-password">Password</label>
+          <input id="doc-password" type="password" value="DoctorDemo@123" required />
+          <div class="btn-row"><button class="btn btn-teal" type="submit">Sign In</button></div>
+          <div class="btn-row" style="margin-top:10px">
+            <button class="btn btn-sm btn-secondary" type="button" data-doc-demo="priya@demo.local">Dr. Priya (Authorized)</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-doc-demo="ravi@demo.local">Dr. Ravi (Authorized)</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-doc-demo="unauth@demo.local">Dr. Vikram (Unauth Demo)</button>
+          </div>
+          <div id="doc-login-msg"></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Clinical Access Governance</h3>
+        <ol class="muted">
+          <li>Search directory exposes only non-sensitive Patient ID and Name.</li>
+          <li>Doctor creates a scoped request (<code>medical</code>, <code>genomic</code>, or both).</li>
+          <li>Patient taps NFC card UID, verifies biometric status, and explicitly approves.</li>
+          <li>Every read, review, note, and PDF export is recorded in the audit trail.</li>
+        </ol>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sidebar Workspace -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar" aria-label="Doctor sections">
+      <div class="sidebar-section">Clinician Workspace</div>
+      <button class="side-btn active" data-tab="requests">Access &amp; Directory</button>
+      <button class="side-btn" data-tab="review">Patient Review</button>
+      <button class="side-btn" data-tab="knowledge">Knowledge Base</button>
+      <button class="side-btn" data-tab="audit">Audit Activity</button>
+    </aside>
+
+    <main class="main-pane">
+      <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px">
+        <div>
+          <h2 id="doc-title" style="margin:0">Doctor Dashboard</h2>
+          <p id="doc-sub" class="muted" style="margin:2px 0 0"></p>
+        </div>
+        <div class="btn-row" style="margin:0">
+          <span id="doc-auth-badge"></span>
+          <button class="btn btn-secondary btn-sm" id="doc-refresh-btn">Refresh</button>
+          <button class="btn btn-danger btn-sm" id="doc-logout-btn">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- Tab: Access Requests & Directory -->
+      <section id="tab-requests" class="tab-panel">
+        <div class="grid grid-2" style="margin-bottom:16px">
+          <div class="card">
+            <h3>Patient Directory (Non-Sensitive)</h3>
+            <div style="display:flex;gap:8px">
+              <input id="search-input" placeholder="Search name or email..." />
+              <button class="btn btn-sm" id="search-btn">Search</button>
+            </div>
+            <div class="table-wrap" id="patients-table" style="margin-top:12px"></div>
+          </div>
+
+          <div class="card">
+            <h3>Request Patient Access (Least Privilege)</h3>
+            <form id="req-form">
+              <label for="req-patient-id">Patient ID</label>
+              <input id="req-patient-id" type="number" min="1" value="1" required />
+              <label for="req-scope">Requested Scope</label>
+              <select id="req-scope">
+                <option value="medical,genomic">medical + genomic</option>
+                <option value="medical">medical only</option>
+                <option value="genomic">genomic only</option>
+              </select>
+              <label for="req-purpose">Clinical Purpose</label>
+              <input id="req-purpose" value="specialist referral review" required />
+              <label for="req-duration">Validity (minutes)</label>
+              <input id="req-duration" type="number" min="5" max="1440" value="60" required />
+              <div class="btn-row"><button class="btn" type="submit">Create Access Request</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Access Requests &amp; NFC / Biometric / Consent Status</h3>
+          <div class="table-wrap" id="doc-requests-table"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Authorized Patient Review Workspace -->
+      <section id="tab-review" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header">
+            <div>
+              <h3 style="margin:0" id="review-header">Open Authorized Patient Review</h3>
+              <p class="muted" style="margin:2px 0 0" id="review-sub">Select a granted request in Access &amp; Directory, or enter Patient ID.</p>
+            </div>
+            <div class="btn-row" style="margin:0">
+              <input id="view-patient-id" type="number" min="1" value="1" style="width:90px" />
+              <button class="btn btn-sm btn-teal" id="load-bundle-btn">Open Case</button>
+              <button class="btn btn-sm btn-secondary" id="doc-pdf-btn" disabled>Export Doctor PDF</button>
+              <button class="btn btn-sm btn-danger" id="end-session-btn" disabled>End Session</button>
+            </div>
+          </div>
+          <div id="review-error"></div>
+        </div>
+
+        <div id="review-body" class="hidden">
+          <div class="grid grid-2" style="margin-bottom:16px">
+            <div class="card"><h3>Patient Overview &amp; History</h3><div id="rv-profile"></div></div>
+            <div class="card"><h3>Referral Readiness (Non-Validated Rule Check)</h3><div id="rv-readiness"></div></div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <h3>Structured Observations &amp; Evidence Chain Review</h3>
+            <p class="muted">Distinguish patient-reported / AI-extracted entries from professional review. Click <strong>Inspect Evidence</strong> to see provenance.</p>
+            <div id="rv-observations"></div>
+          </div>
+
+          <div class="grid grid-2" style="margin-bottom:16px">
+            <div class="card"><h3>Prescriptions (As Documented)</h3><div class="table-wrap" id="rv-rx"></div></div>
+            <div class="card"><h3>Investigations &amp; Genomic References</h3><div class="table-wrap" id="rv-inv"></div></div>
+          </div>
+
+          <div class="grid grid-2" style="margin-bottom:16px">
+            <div class="card"><h3>Family &amp; Developmental History</h3><div id="rv-family"></div></div>
+            <div class="card"><h3>Timeline</h3><div id="rv-timeline" class="timeline"></div></div>
+          </div>
+
+          <div class="card">
+            <h3>Professional Notes &amp; Clarification Requests</h3>
+            <form id="doc-note-form" style="margin-bottom:14px">
+              <div class="grid grid-2">
+                <div><label for="note-section">Section</label><select id="note-section"><option value="general">General</option><option value="symptoms">Symptoms</option><option value="investigations">Investigations</option><option value="referral">Referral Summary</option></select></div>
+                <div><label for="note-type">Type</label><select id="note-type"><option value="clinical_note">Professional Assessment Note</option><option value="clarification_request">Clarification Request</option><option value="referral_note">Referral Note</option></select></div>
+              </div>
+              <label for="note-content">Note Content</label>
+              <textarea id="note-content" required placeholder="Document independent professional review observations..."></textarea>
+              <div class="btn-row"><button class="btn btn-sm btn-success" type="submit">Save Professional Note</button></div>
+            </form>
+            <div id="rv-notes"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Medical Knowledge Base -->
+      <section id="tab-knowledge" class="tab-panel hidden">
+        <div class="card">
+          <h3>Medical Knowledge Reference Search (Non-Diagnostic)</h3>
+          <p class="muted">Educational clinical reference — requires independent professional assessment. Tracks source attribution, identifier, and version.</p>
+          <div style="display:flex;gap:8px;max-width:560px;margin-bottom:14px">
+            <input id="kb-query" placeholder="Search disease, symptom, HPO ID (HP:0001250), or gene (BRCA2, LDLR, CYP2C19)..." />
+            <button class="btn btn-sm btn-teal" id="kb-search-btn">Search</button>
+          </div>
+          <div id="kb-results"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Audit Activity -->
+      <section id="tab-audit" class="tab-panel hidden">
+        <div class="card">
+          <h3>My Audit Activity</h3>
+          <div class="table-wrap" id="doc-logs-table"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/frontend/shared/i18n.js"></script>
+  <script src="/static/frontend/shared/api.js"></script>
+  <script src="/static/frontend/doctor/doctor.js"></script>
+</body>
+</html>

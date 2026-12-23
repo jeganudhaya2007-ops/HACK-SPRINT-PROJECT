@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "author": "Apex Cura",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "board-ssd1306", "id": "oled", "top": -120, "left": 120, "attrs": { "i2cAddress": "0x3c" } },
+    { "type": "wokwi-led", "id": "ledG", "top": -110, "left": -120, "attrs": { "color": "green" } },
+    { "type": "wokwi-led", "id": "ledR", "top": -110, "left": -60, "attrs": { "color": "red" } },
+    { "type": "wokwi-resistor", "id": "rG", "top": -50, "left": -125, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "rR", "top": -50, "left": -65, "attrs": { "value": "220" } },
+    { "type": "wokwi-buzzer", "id": "bz", "top": 90, "left": -140, "attrs": { "volume": "0.1" } },
+    { "type": "wokwi-pushbutton", "id": "btn", "top": 120, "left": 160, "attrs": { "color": "blue" } }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "oled:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "oled:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "oled:SDA", "esp:D21", "green", [ "v0" ] ],
+    [ "oled:SCL", "esp:D22", "blue", [ "v0" ] ],
+    [ "esp:D26", "rG:2", "green", [ "v0" ] ],
+    [ "rG:1", "ledG:A", "green", [ "v0" ] ],
+    [ "ledG:C", "esp:GND.2", "black", [ "v0" ] ],
+    [ "esp:D27", "rR:2", "red", [ "v0" ] ],
+    [ "rR:1", "ledR:A", "red", [ "v0" ] ],
+    [ "ledR:C", "esp:GND.2", "black", [ "v0" ] ],
+    [ "esp:D25", "bz:2", "orange", [ "v0" ] ],
+    [ "bz:1", "esp:GND.2", "black", [ "v0" ] ],
+    [ "btn:1.l", "esp:D4", "blue", [ "v0" ] ],
+    [ "btn:2.l", "esp:GND.1", "black", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

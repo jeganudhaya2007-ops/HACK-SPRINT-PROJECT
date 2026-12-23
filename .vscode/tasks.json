@@ -1,0 +1,34 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Install Python Dependencies",
+      "type": "shell",
+      "command": "python -m pip install -r \"${workspaceFolder}/requirements.txt\"",
+      "problemMatcher": []
+    },
+    {
+      "label": "Start GeneBridge Backend",
+      "type": "shell",
+      "command": "python -m uvicorn app:app --host 0.0.0.0 --port 8000 --reload",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "problemMatcher": [],
+      "isBackground": true
+    },
+    {
+      "label": "Run Backend Tests",
+      "type": "shell",
+      "command": "python -m pytest -v",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

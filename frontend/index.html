@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GeneBridge — Healthcare Intelligence &amp; Referral Support</title>
+  <link rel="stylesheet" href="/static/frontend/shared/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">GB</span> <span data-i18n="brand">GeneBridge</span></a>
+    <div class="topbar-right">
+      <nav class="nav-links">
+        <a class="active" href="/" data-i18n="nav_portal">Portal</a>
+        <a href="/patient" data-i18n="nav_patient">Patient Dashboard</a>
+        <a href="/doctor" data-i18n="nav_doctor">Doctor Dashboard</a>
+        <a href="/simulator" data-i18n="nav_sim">NFC Simulator</a>
+        <a href="/docs" data-i18n="nav_docs">API Docs</a>
+      </nav>
+      <select class="lang-select" id="portal-lang" aria-label="Language selector">
+        <option value="en">English</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+      </select>
+    </div>
+  </header>
+  <div class="banner" data-i18n="banner">
+    Synthetic Demo Data Only · Not a medical diagnosis tool · NFC + Consent authentication (No QR) · Fingerprint: Simulated/Hardware-Ready
+  </div>
+
+  <main class="container">
+    <section class="hero">
+      <h1 data-i18n="hero_title">GeneBridge: Multilingual Precision-Medicine &amp; Referral Support</h1>
+      <p data-i18n="hero_sub">
+        Organize patient stories via voice, text, prescriptions, and medical reports with traceable evidence chains, patient verification, and NFC-based consent-controlled doctor access.
+      </p>
+      <div class="btn-row" style="margin-top:20px">
+        <a class="btn btn-teal" href="/patient" data-i18n="cta_patient">Open Patient Dashboard</a>
+        <a class="btn" href="/doctor" data-i18n="cta_doctor">Open Doctor Dashboard</a>
+        <a class="btn btn-secondary" href="/simulator" data-i18n="cta_sim">NFC &amp; Scenario Simulator</a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:20px">
+      <h3 style="margin-bottom:10px">End-to-End Referral &amp; Access Workflow</h3>
+      <div class="workflow-strip">
+        <span class="wf-pill">Voice / Text / Report</span><span class="wf-arrow">→</span>
+        <span class="wf-pill">AI Extraction</span><span class="wf-arrow">→</span>
+        <span class="wf-pill">Patient Verification</span><span class="wf-arrow">→</span>
+        <span class="wf-pill">Follow-Up Questions</span><span class="wf-arrow">→</span>
+        <span class="wf-pill">Timeline &amp; Readiness</span><span class="wf-arrow">→</span>
+        <span class="wf-pill">NFC + Bio* + Consent</span><span class="wf-arrow">→</span>
+        <span class="wf-pill">Doctor Review &amp; PDF</span>
+      </div>
+      <p class="muted" style="margin:10px 0 0" data-i18n="no_qr_note">QR sharing is disabled. GeneBridge uses NFC card UID + biometric interface + explicit patient consent.</p>
+    </section>
+
+    <section class="grid grid-3" style="margin-bottom:20px">
+      <div class="card">
+        <h3>Case 1 — Early-Onset Neurological</h3>
+        <p class="muted"><strong>Arun (fictional)</strong> · Tanglish voice sample, parent-reported staring episodes &amp; speech delay, HPO reference links.</p>
+        <p class="mono muted" style="font-size:0.78rem">arun@demo.local / PatientDemo@123<br/>NFC UID: 04A1B2C3</p>
+        <a class="btn btn-sm btn-teal" href="/patient">Open Case 1</a>
+      </div>
+      <div class="card">
+        <h3>Case 2 — Scattered Clinic Records</h3>
+        <p class="muted"><strong>Meena (fictional)</strong> · Multi-clinic consultation notes, family lipid history, expired prior consent.</p>
+        <p class="mono muted" style="font-size:0.78rem">meena@demo.local / PatientDemo@123<br/>NFC UID: 04D4E5F6</p>
+        <a class="btn btn-sm" href="/patient">Open Case 2</a>
+      </div>
+      <div class="card">
+        <h3>Case 3 — Uncertain Prescription OCR</h3>
+        <p class="muted"><strong>Karthik (fictional)</strong> · Sample prescription with deliberate unclear handwriting warning + HbA1c lab report.</p>
+        <p class="mono muted" style="font-size:0.78rem">karthik@demo.local / PatientDemo@123<br/>NFC UID: 04778899</p>
+        <a class="btn btn-sm btn-secondary" href="/patient">Open Case 3</a>
+      </div>
+    </section>
+
+    <section class="grid grid-2">
+      <div class="card">
+        <h3>Doctor Credentials (Synthetic Demo)</h3>
+        <ul>
+          <li><strong>Authorized:</strong> <code>priya@demo.local</code>, <code>ravi@demo.local</code></li>
+          <li><strong>Unauthorized (Scenario E):</strong> <code>unauth@demo.local</code></li>
+          <li><strong>Password:</strong> <code>DoctorDemo@123</code></li>
+        </ul>
+        <a class="btn btn-sm" href="/doctor">Sign In as Doctor</a>
+      </div>
+      <div class="card">
+        <h3>Medical Knowledge Base (Attribution)</h3>
+        <p class="muted">Starter educational references pointing to <strong>HPO</strong>, <strong>Orphanet</strong>, <strong>NCBI MedGen/ClinVar</strong>, and <strong>WHO ICD-11</strong>. Never an automated diagnostic authority.</p>
+        <a class="btn btn-sm btn-secondary" href="/api/gb/knowledge/search?q=HP:0001250">Preview Knowledge API</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/frontend/shared/i18n.js"></script>
+  <script>
+    document.getElementById("portal-lang").onchange = (e) => window.GeneI18N.setLang(e.target.value);
+  </script>
+</body>
+</html>

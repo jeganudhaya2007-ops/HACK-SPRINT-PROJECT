@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GeneBridge — Patient Dashboard</title>
+  <link rel="stylesheet" href="/static/frontend/shared/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">GB</span> GeneBridge · Patient</a>
+    <div class="topbar-right">
+      <nav class="nav-links">
+        <a href="/" data-i18n="nav_portal">Portal</a>
+        <a class="active" href="/patient" data-i18n="nav_patient">Patient Dashboard</a>
+        <a href="/doctor" data-i18n="nav_doctor">Doctor Dashboard</a>
+        <a href="/simulator" data-i18n="nav_sim">NFC Simulator</a>
+        <a href="/docs" data-i18n="nav_docs">API Docs</a>
+      </nav>
+      <select class="lang-select" id="patient-lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ta">தமிழ்</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </div>
+  </header>
+  <div class="banner" data-i18n="banner">Synthetic Demo Data Only · Not a medical diagnosis tool · NFC + Consent authentication (No QR) · Fingerprint: Simulated/Hardware-Ready</div>
+
+  <!-- Auth View -->
+  <main id="auth-view" class="container">
+    <div class="grid grid-2">
+      <div class="card">
+        <h2 data-i18n="signin_patient">Patient Sign In</h2>
+        <form id="login-form">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" value="arun@demo.local" required />
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" value="PatientDemo@123" required />
+          <div class="btn-row">
+            <button class="btn" type="submit">Sign In</button>
+          </div>
+          <div class="btn-row" style="margin-top:10px">
+            <button class="btn btn-sm btn-secondary" type="button" data-demo-login="arun@demo.local">Case 1: Arun</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-demo-login="meena@demo.local">Case 2: Meena</button>
+            <button class="btn btn-sm btn-secondary" type="button" data-demo-login="karthik@demo.local">Case 3: Karthik</button>
+          </div>
+          <div id="login-msg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="register_patient">Register New Patient</h2>
+        <form id="reg-form">
+          <label for="reg-name">Full Name</label>
+          <input id="reg-name" required placeholder="Synthetic Patient Name" />
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" required placeholder="patient@demo.local" />
+          <label for="reg-password">Password (min 6 chars)</label>
+          <input id="reg-password" type="password" minlength="6" required />
+          <label for="reg-card">NFC Card UID (optional, ID only)</label>
+          <input id="reg-card" placeholder="e.g. 04CAFE01" />
+          <div class="btn-row">
+            <button class="btn btn-teal" type="submit">Register &amp; Sign In</button>
+          </div>
+          <div id="reg-msg"></div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Signed-in Sidebar App Shell -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar" aria-label="Patient sections">
+      <div class="sidebar-section">Patient Workspace</div>
+      <button class="side-btn active" data-tab="overview"><span data-i18n="tab_overview">Overview</span></button>
+      <button class="side-btn" data-tab="voice"><span data-i18n="tab_voice">Voice &amp; Story Intake</span></button>
+      <button class="side-btn" data-tab="documents"><span data-i18n="tab_documents">Documents &amp; OCR</span><span class="side-count" id="cnt-docs">0</span></button>
+      <button class="side-btn" data-tab="verify"><span data-i18n="tab_verify">Verify &amp; Evidence</span><span class="side-count" id="cnt-pending-obs">0</span></button>
+      <button class="side-btn" data-tab="followup"><span data-i18n="tab_followup">Follow-Up Questions</span></button>
+      <button class="side-btn" data-tab="timeline"><span data-i18n="tab_timeline">Health Timeline</span></button>
+      <button class="side-btn" data-tab="profile"><span data-i18n="tab_profile">Complete Profile</span></button>
+      <div class="sidebar-section">Sharing &amp; Reports</div>
+      <button class="side-btn" data-tab="referral"><span data-i18n="tab_referral">Referral &amp; PDF</span></button>
+      <button class="side-btn" data-tab="consent"><span data-i18n="tab_consent">Consent &amp; NFC Card</span><span class="side-count" id="cnt-req">0</span></button>
+      <div class="sidebar-section">Care Discovery</div>
+      <button class="side-btn" data-tab="nearby-doctors"><span>Nearby Doctors &amp; Hospitals</span></button>
+      <button class="side-btn" data-tab="nearby-pharmacies"><span>Nearby Pharmacies</span></button>
+    </aside>
+
+    <main class="main-pane">
+      <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px">
+        <div>
+          <h2 id="welcome-title" style="margin:0">Patient Workspace</h2>
+          <p id="welcome-sub" class="muted" style="margin:2px 0 0"></p>
+        </div>
+        <div class="btn-row" style="margin:0">
+          <button class="btn btn-teal btn-sm" id="top-pdf-btn" data-i18n="export_pdf">Download Summary PDF</button>
+          <button class="btn btn-secondary btn-sm" id="refresh-btn">Refresh</button>
+          <button class="btn btn-danger btn-sm" id="logout-btn">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- Tab: Overview -->
+      <section id="tab-overview" class="tab-panel">
+        <div class="grid grid-4" style="margin-bottom:16px">
+          <div class="card"><div class="muted">Profile Completion</div><div class="kpi" id="kpi-completion">0%</div><div class="progress-track"><div class="progress-bar" id="completion-bar" style="width:0%"></div></div></div>
+          <div class="card"><div class="muted">Pending Verifications</div><div class="kpi" id="kpi-unverified">0</div></div>
+          <div class="card"><div class="muted">Uploaded Documents</div><div class="kpi" id="kpi-docs">0</div></div>
+          <div class="card"><div class="muted">Pending Doctor Requests</div><div class="kpi" id="kpi-pending-req">0</div></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Referral Preparation Readiness</h3>
+            <div id="overview-readiness"></div>
+          </div>
+          <div class="card">
+            <h3>Recent Activity</h3>
+            <div id="overview-activity"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Voice & Story Intake -->
+      <section id="tab-voice" class="tab-panel hidden">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Voice Input (English / Tamil / Hindi / Tanglish)</h3>
+            <p class="muted" data-i18n="symptom_prompt">When did the symptoms begin? (English / Tamil / Hindi / Tanglish accepted)</p>
+            <label for="voice-lang">Speech Recognition Language</label>
+            <select id="voice-lang">
+              <option value="en-IN">English (India)</option>
+              <option value="ta-IN">Tamil (தமிழ்)</option>
+              <option value="hi-IN">Hindi (हिन्दी)</option>
+            </select>
+            <div class="waveform-box">
+              <canvas id="waveform-canvas" class="waveform-canvas" width="460" height="64"></canvas>
+            </div>
+            <p class="muted" style="margin:4px 0">
+              <span class="rec-dot" id="rec-dot"></span>
+              Status: <strong id="rec-status">Idle</strong> · Duration: <span class="mono" id="rec-timer">00:00</span>
+            </p>
+            <div class="btn-row">
+              <button class="btn btn-teal" id="start-rec-btn" type="button" data-i18n="start_rec">Start Recording</button>
+              <button class="btn btn-danger" id="stop-rec-btn" type="button" disabled data-i18n="stop_rec">Stop Recording</button>
+              <button class="btn btn-secondary btn-sm" id="retry-rec-btn" type="button">Clear / Retry</button>
+            </div>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:10px">
+              <input id="consent-audio-store" type="checkbox" style="width:auto" />
+              I consent to storing the recorded audio clip (optional)
+            </label>
+            <p class="muted" id="speech-support-note" style="margin-top:8px"></p>
+          </div>
+
+          <div class="card">
+            <h3>Transcript Review &amp; AI-Assisted Extraction</h3>
+            <label for="story-text">Original Statement / Editable Transcript</label>
+            <textarea id="story-text" rows="5" placeholder="Type or record in English, Tamil, Hindi, or Tanglish (e.g., 'Symptoms eppo start aachu na age 2; speech delay irukku')"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="save-transcript-btn" type="button">Save Transcript</button>
+              <button class="btn" id="extract-story-btn" type="button" data-i18n="extract_btn">Extract Structured Observations</button>
+            </div>
+            <p class="muted" style="margin-top:8px">All extracted items start as <strong>needs_verification</strong>. Confidence scores are never invented.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>Saved Voice Notes &amp; Transcripts</h3>
+          <div class="table-wrap" id="voice-list"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Documents & OCR -->
+      <section id="tab-documents" class="tab-panel hidden">
+        <div class="grid grid-2" style="margin-bottom:16px">
+          <div class="card">
+            <h3>Upload Medical Document / Prescription</h3>
+            <div class="dropzone" id="doc-dropzone" tabindex="0" role="button" aria-label="Drop or browse file">
+              <p id="dropzone-label" style="margin:0;font-weight:600">Drag &amp; drop PDF, JPG, JPEG, PNG, or TXT here</p>
+              <p class="muted" style="margin:4px 0 0">or click to browse (max 10 MB · validated on server)</p>
+              <input type="file" id="doc-file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.txt" />
+            </div>
+            <div class="grid grid-2" style="margin-top:8px">
+              <div>
+                <label for="doc-category">Category</label>
+                <select id="doc-category">
+                  <option value="prescription">Prescription</option>
+                  <option value="lab_report">Laboratory Report</option>
+                  <option value="discharge_summary">Discharge Summary</option>
+                  <option value="imaging">Imaging Report</option>
+                  <option value="genetic_report">Genetic Report</option>
+                  <option value="consultation">Consultation Note</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label for="doc-date">Document Date</label>
+                <input id="doc-date" type="date" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="upload-doc-btn" type="button">Upload &amp; Extract</button>
+              <button class="btn btn-secondary btn-sm hidden" id="clear-file-btn" type="button">Clear</button>
+            </div>
+            <div id="doc-upload-result"></div>
+          </div>
+
+          <div class="card">
+            <h3>Smart Prescription Text Parser / Manual Entry</h3>
+            <p class="muted">Paste prescription text (e.g., after reading an image manually) to parse medicine name, strength, frequency &amp; duration as written. Never invents missing doses.</p>
+            <textarea id="rx-paste-text" rows="3" placeholder="Example:&#10;Rx: Tab. Example 10mg OD x 30 days&#10;Dr. Demo 2026-12-20"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-teal btn-sm" id="parse-rx-btn" type="button">Parse Prescription Text</button>
+            </div>
+            <hr style="border:0;border-top:1px solid var(--border);margin:14px 0" />
+            <form id="rx-form">
+              <div class="grid grid-2">
+                <div><label for="rx-med">Medicine (as written)</label><input id="rx-med" required placeholder="e.g. Unclear item" /></div>
+                <div><label for="rx-strength">Strength</label><input id="rx-strength" placeholder="e.g. 10 mg" /></div>
+              </div>
+              <div class="grid grid-2">
+                <div><label for="rx-freq">Frequency</label><input id="rx-freq" placeholder="e.g. OD" /></div>
+                <div><label for="rx-dur">Duration</label><input id="rx-dur" placeholder="e.g. 30 days" /></div>
+              </div>
+              <label style="display:flex;gap:8px;align-items:center;font-weight:500">
+                <input id="rx-unclear" type="checkbox" style="width:auto" /> Handwriting unclear (flag warning)
+              </label>
+              <div class="btn-row"><button class="btn btn-sm btn-secondary" type="submit">Add Manually</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header">
+            <h3 style="margin:0">My Medical Documents</h3>
+            <select id="doc-filter" style="width:auto">
+              <option value="all">All Categories</option>
+              <option value="prescription">Prescriptions</option>
+              <option value="lab_report">Lab Reports</option>
+              <option value="consultation">Consultations</option>
+              <option value="genetic_report">Genetic Reports</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="table-wrap" id="docs-table"></div>
+        </div>
+
+        <div id="doc-preview-card" class="card hidden" style="margin-bottom:16px">
+          <div class="card-header">
+            <h3 style="margin:0" id="doc-preview-title">Document Preview</h3>
+            <button class="btn btn-sm btn-secondary" id="close-preview-btn" type="button">Close Preview</button>
+          </div>
+          <div class="grid grid-2">
+            <div id="doc-preview-media" style="background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:10px;min-height:220px"></div>
+            <div>
+              <label for="doc-preview-ocr">Extracted / Manual Text (Editable)</label>
+              <textarea id="doc-preview-ocr" rows="8"></textarea>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-teal" id="save-doc-ocr-btn" type="button">Save Text</button>
+                <button class="btn btn-sm" id="extract-preview-rx-btn" type="button">Parse as Prescription</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Smart Prescription Summary (Review &amp; Confirm)</h3>
+            <p class="muted">Always confirm unclear doses with your prescribing doctor or pharmacist. Never stop or modify medicines independently.</p>
+            <div id="rx-table"></div>
+          </div>
+          <div class="card"><h3>Investigations &amp; Lab Results</h3><div class="table-wrap" id="inv-table"></div></div>
+        </div>
+      </section>
+
+      <!-- Tab: Verify & Evidence Chain -->
+      <section id="tab-verify" class="tab-panel hidden">
+        <div class="card">
+          <h3>Verification &amp; Evidence Chain</h3>
+          <p class="muted">AI-assisted extractions never auto-confirm. Review each item, inspect its evidence source, and confirm, edit, or reject it.</p>
+          <div id="obs-list"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Follow-Up Questions -->
+      <section id="tab-followup" class="tab-panel hidden">
+        <div class="card" style="max-width:760px">
+          <div class="card-header">
+            <h3 style="margin:0">Missing Information — One Question at a Time</h3>
+            <span class="badge badge-info" id="fq-progress">0 / 0</span>
+          </div>
+          <div id="fq-box"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Health Timeline -->
+      <section id="tab-timeline" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:16px">
+          <h3>Add Timeline Event</h3>
+          <form id="tl-form">
+            <div class="grid grid-4">
+              <div>
+                <label for="tl-type">Event Type</label>
+                <select id="tl-type">
+                  <option value="symptom_onset">Symptom Onset</option>
+                  <option value="consultation">Consultation</option>
+                  <option value="hospital_visit">Hospital Visit</option>
+                  <option value="investigation">Investigation</option>
+                  <option value="prescription">Prescription</option>
+                  <option value="genetic_testing">Genetic Testing</option>
+                  <option value="birth">Birth</option>
+                  <option value="procedure">Procedure</option>
+                </select>
+              </div>
+              <div><label for="tl-title">Title</label><input id="tl-title" required /></div>
+              <div><label for="tl-date">Date</label><input id="tl-date" type="date" required /></div>
+              <div>
+                <label for="tl-prec">Precision</label>
+                <select id="tl-prec">
+                  <option value="estimated">Estimated</option>
+                  <option value="confirmed">Confirmed</option>
+                </select>
+              </div>
+            </div>
+            <label for="tl-desc">Description</label>
+            <input id="tl-desc" placeholder="Short factual description" />
+            <div class="btn-row"><button class="btn btn-sm" type="submit">Add to Timeline</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 style="margin:0">Interactive Patient Timeline</h3>
+            <select id="tl-filter" style="width:auto">
+              <option value="all">All Event Types</option>
+              <option value="symptom_onset">Symptom Onset</option>
+              <option value="consultation">Consultation</option>
+              <option value="investigation">Investigation</option>
+              <option value="prescription">Prescription</option>
+              <option value="report_upload">Report Upload</option>
+              <option value="patient_verification">Verification</option>
+            </select>
+          </div>
+          <div id="tl-list" class="timeline"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Complete Profile -->
+      <section id="tab-profile" class="tab-panel hidden">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Health, Guardian &amp; Developmental Profile</h3>
+            <form id="profile-ext-form">
+              <div class="grid grid-2">
+                <div><label for="pe-lang">Preferred Language</label><select id="pe-lang"><option value="en">English</option><option value="ta">Tamil</option><option value="hi">Hindi</option></select></div>
+                <div><label for="pe-sex">Sex (optional)</label><input id="pe-sex" /></div>
+              </div>
+              <div class="grid grid-2">
+                <div><label for="pe-gname">Guardian Name</label><input id="pe-gname" /></div>
+                <div><label for="pe-grel">Guardian Relation</label><input id="pe-grel" /></div>
+              </div>
+              <label for="pe-concerns">Current Concerns</label><textarea id="pe-concerns"></textarea>
+              <label for="pe-past">Past Medical History</label><textarea id="pe-past"></textarea>
+              <label for="pe-allergies">Allergies (as reported)</label><input id="pe-allergies" />
+              <label for="pe-birth">Birth History</label><input id="pe-birth" />
+              <label for="pe-mile">Developmental Milestones</label><input id="pe-mile" />
+              <label for="pe-speech">Speech &amp; Language Development</label><input id="pe-speech" />
+              <div class="btn-row"><button class="btn" type="submit">Save Profile</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Family History</h3>
+            <div id="family-list"></div>
+            <form id="family-form" style="margin-top:14px">
+              <label for="fh-rel">Relationship</label><input id="fh-rel" required placeholder="e.g. Maternal aunt" />
+              <label for="fh-cond">Reported Condition</label><input id="fh-cond" required placeholder="As reported" />
+              <label for="fh-age">Reported Age of Onset</label><input id="fh-age" placeholder="e.g. 45 yrs (estimated)" />
+              <div class="btn-row"><button class="btn btn-sm btn-teal" type="submit">Add Family History</button></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Referral Readiness & PDF -->
+      <section id="tab-referral" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3 style="margin:0">Referral Readiness Assessment (Explainable Rule Engine)</h3>
+            <button class="btn btn-teal btn-sm" id="referral-pdf-btn" data-i18n="export_pdf">Download Summary PDF</button>
+          </div>
+          <div id="referral-box"></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>My Genomic Report References (Synthetic)</h3>
+          <div class="table-wrap" id="genomic-table"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Consent, NFC Card & History -->
+      <section id="tab-consent" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:16px">
+          <h3>Doctor Access Requests &amp; Consent Decisions</h3>
+          <p class="muted" data-i18n="no_qr_note">QR sharing is disabled. GeneBridge uses NFC card UID + biometric interface + explicit patient consent.</p>
+          <div class="table-wrap" id="requests-table"></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>My NFC Cards (UID Only — Zero Medical Data)</h3>
+            <div id="cards-table"></div>
+            <form id="add-card-form" style="margin-top:12px">
+              <label for="new-card-id">Add NFC Card UID</label><input id="new-card-id" required placeholder="e.g. 04112233" />
+              <label for="new-card-label">Label</label><input id="new-card-label" placeholder="Backup Card" />
+              <div class="btn-row"><button class="btn btn-sm" type="submit">Register Card</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Audit Access History</h3>
+            <div class="table-wrap" id="history-table"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Nearby Doctors & Hospitals -->
+      <section id="tab-nearby-doctors" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header">
+            <div>
+              <h3 style="margin:0">Nearby Doctors, Clinics &amp; Hospitals</h3>
+              <p class="muted" style="margin:2px 0 0">Uses live OpenStreetMap / optional Google Places via backend. Never displays fabricated listings or ratings.</p>
+            </div>
+            <button class="btn btn-teal btn-sm" id="doc-geo-btn" type="button">Use My Location</button>
+          </div>
+          <div class="grid grid-4">
+            <div><label for="nd-query">City, Area, or PIN Code</label><input id="nd-query" placeholder="e.g. Chennai 600001" /></div>
+            <div><label for="nd-specialty">Speciality Filter</label>
+              <select id="nd-specialty">
+                <option value="all">All Specialities / Hospitals</option>
+                <option value="neurology">Neurology</option>
+                <option value="genetics">Genetics</option>
+                <option value="pediatrics">Pediatrics</option>
+                <option value="cardiology">Cardiology</option>
+                <option value="general">General / Clinic</option>
+              </select>
+            </div>
+            <div><label for="nd-search">Search Name / Keyword</label><input id="nd-search" placeholder="Filter results..." /></div>
+            <div><label for="nd-radius">Radius</label>
+              <select id="nd-radius">
+                <option value="2000">2 km</option>
+                <option value="5000" selected>5 km</option>
+                <option value="10000">10 km</option>
+                <option value="20000">20 km</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="nd-search-btn" type="button">Find Nearby Doctors &amp; Hospitals</button>
+          </div>
+          <div id="nd-status"></div>
+        </div>
+        <div id="nd-map-box" class="card hidden" style="margin-bottom:16px;padding:10px"></div>
+        <div id="nd-results" class="grid grid-2"></div>
+      </section>
+
+      <!-- Tab: Nearby Pharmacies -->
+      <section id="tab-nearby-pharmacies" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header">
+            <div>
+              <h3 style="margin:0">Nearby Pharmacies</h3>
+              <p class="muted" style="margin:2px 0 0">Medicine stock is never claimed or substituted. Confirm availability directly with the pharmacy.</p>
+            </div>
+            <button class="btn btn-teal btn-sm" id="ph-geo-btn" type="button">Use My Location</button>
+          </div>
+          <div class="grid grid-3">
+            <div><label for="np-query">City, Area, or PIN Code</label><input id="np-query" placeholder="e.g. Anna Nagar Chennai" /></div>
+            <div><label for="np-search">Search Pharmacy Name</label><input id="np-search" placeholder="Optional filter..." /></div>
+            <div><label for="np-radius">Radius</label>
+              <select id="np-radius">
+                <option value="2000">2 km</option>
+                <option value="5000" selected>5 km</option>
+                <option value="10000">10 km</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="np-search-btn" type="button">Find Nearby Pharmacies</button>
+          </div>
+          <div id="np-status"></div>
+        </div>
+        <div id="np-map-box" class="card hidden" style="margin-bottom:16px;padding:10px"></div>
+        <div id="np-results" class="grid grid-2"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/frontend/shared/i18n.js"></script>
+  <script src="/static/frontend/shared/api.js"></script>
+  <script src="/static/frontend/patient/patient.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Secrets & environment
+.env
+*.pem
+*.key
+
+# Databases (local demo state)
+*.db
+*.sqlite
+*.sqlite3
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS / Editor temporary files
+.DS_Store
+Thumbs.db
+*.zip

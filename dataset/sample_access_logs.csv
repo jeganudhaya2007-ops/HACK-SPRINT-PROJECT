@@ -1,0 +1,7 @@
+event_id,scenario,card_id,patient_id,doctor_id,biometric_mode,result,notes
+1,A,04A1B2C3,1,1,simulated,allowed,"Valid NFC + simulated bio + authorized doctor + active consent"
+2,B,DEADBEEF,,1,simulated,unknown_card,"Unknown NFC UID rejected"
+3,C,04A1B2C3,1,1,simulated,biometric_failed,"Biometric mismatch rejected (simulated)"
+4,D,04778899,3,1,simulated,consent_rejected,"Patient explicitly rejected consent request"
+5,E,04A1B2C3,1,3,simulated,unauthorized_doctor,"Unauthorized doctor account blocked"
+6,F,04A1B2C3,1,1,simulated,backend_unavailable,"Fail-closed: no offline access granted"

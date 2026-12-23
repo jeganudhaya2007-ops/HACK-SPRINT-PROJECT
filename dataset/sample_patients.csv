@@ -1,0 +1,4 @@
+patient_id,full_name,email,nfc_card_id,medical_history_summary,genomic_report_ref,gene,variant,classification,consent_status_demo
+1,Arun (fictional),arun@demo.local,04A1B2C3,"Annual checkup normal; genetics referral note (synthetic)",GEN-SYN-0001,BRCA2,c.5946delT,"Pathogenic (as reported)",approved
+2,Meena (fictional),meena@demo.local,04D4E5F6,"Lipid profile baseline summary (synthetic)",GEN-SYN-0003,LDLR,c.1285G>A,"Uncertain Significance (synthetic)",expired
+3,Karthik (fictional),karthik@demo.local,04778899,"No known drug allergies (synthetic)",GEN-SYN-0004,CYP2C19,*2/*2,"Poor Metabolizer (synthetic)",none

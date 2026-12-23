@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GenoSecure — Software Simulation Console</title>
+  <link rel="stylesheet" href="/static/frontend/shared/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">GS</span> GenoSecure · Simulator</a>
+    <nav class="nav-links">
+      <a href="/">Portal</a>
+      <a href="/patient">Patient Dashboard</a>
+      <a href="/doctor">Doctor Dashboard</a>
+      <a class="active" href="/simulator">Simulation Console</a>
+      <a href="/docs">API Docs</a>
+    </nav>
+  </header>
+  <div class="banner">
+    <strong>SOFTWARE SIMULATION ONLY:</strong> Calls the real FastAPI authorization backend using simulated NFC &amp; biometric inputs. Does <strong>not</strong> represent physical fingerprint hardware execution.
+  </div>
+
+  <main class="container">
+    <div class="card" style="margin-bottom:18px">
+      <h2>Run Scenarios A–F</h2>
+      <p class="muted">Select any evaluation scenario to execute the backend verification pipeline and inspect the simulated ESP32 edge-device state.</p>
+      <div class="btn-row">
+        <button class="btn btn-success" data-scenario="A">A: Valid Access</button>
+        <button class="btn btn-danger" data-scenario="B">B: Unknown NFC Card</button>
+        <button class="btn btn-danger" data-scenario="C">C: Biometric Mismatch</button>
+        <button class="btn btn-danger" data-scenario="D">D: Consent Rejected</button>
+        <button class="btn btn-danger" data-scenario="E">E: Unauthorized Doctor</button>
+        <button class="btn btn-secondary" data-scenario="F">F: Backend Unavailable</button>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Simulated ESP32 Edge Terminal</h3>
+        <div class="oled-screen">
+          <div class="oled-header">GenoSecure Terminal · [SIMULATED]</div>
+          <div class="oled-main" id="oled-l1">WAITING...</div>
+          <div class="oled-sub" id="oled-l2">Select scenario A–F</div>
+        </div>
+        <div class="led-row">
+          <div><span class="led-dot led-green" id="led-g"></span>Green LED (GPIO26)</div>
+          <div><span class="led-dot led-red" id="led-r"></span>Red LED (GPIO27)</div>
+          <div class="muted">Buzzer (GPIO25): <strong id="buzzer-state">OFF</strong></div>
+        </div>
+        <div id="sim-result-banner" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card">
+        <h3>Verification Pipeline Checks</h3>
+        <table>
+          <tbody id="checks-body">
+            <tr><td>Backend Connection</td><td>—</td></tr>
+            <tr><td>Device Authenticated</td><td>—</td></tr>
+            <tr><td>NFC Card Verified</td><td>—</td></tr>
+            <tr><td>Biometric Verified (Simulated)</td><td>—</td></tr>
+            <tr><td>Doctor Authorized</td><td>—</td></tr>
+            <tr><td>Patient Consent Approved</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>Simulation Event Log</h3>
+      <pre id="sim-log" class="mono" style="background:#0d2137;color:#d6e4f5;padding:14px;border-radius:10px;overflow-x:auto;min-height:140px;margin:0">Ready. Click any scenario button above to run.</pre>
+    </div>
+  </main>
+
+  <script src="/static/frontend/shared/api.js"></script>
+  <script src="/static/simulation/simulator.js"></script>
+</body>
+</html>

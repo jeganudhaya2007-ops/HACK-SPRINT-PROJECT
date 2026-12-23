@@ -1,0 +1,44 @@
+[
+  {
+    "scenario": "A",
+    "name": "Successful Authentication",
+    "inputs": { "card_id": "04A1B2C3", "doctor_id": 1, "biometric_verified": true, "biometric_mode": "simulated", "backend_online": true },
+    "expected_granted": true,
+    "expected_result": "allowed"
+  },
+  {
+    "scenario": "B",
+    "name": "Unknown NFC Card",
+    "inputs": { "card_id": "DEADBEEF", "doctor_id": 1, "biometric_verified": true, "biometric_mode": "simulated", "backend_online": true },
+    "expected_granted": false,
+    "expected_result": "unknown_card"
+  },
+  {
+    "scenario": "C",
+    "name": "Fingerprint Mismatch",
+    "inputs": { "card_id": "04A1B2C3", "doctor_id": 1, "biometric_verified": false, "biometric_mode": "simulated", "backend_online": true },
+    "expected_granted": false,
+    "expected_result": "biometric_failed"
+  },
+  {
+    "scenario": "D",
+    "name": "Patient Rejects Consent",
+    "inputs": { "card_id": "04778899", "doctor_id": 1, "biometric_verified": true, "biometric_mode": "simulated", "backend_online": true },
+    "expected_granted": false,
+    "expected_result": "consent_rejected"
+  },
+  {
+    "scenario": "E",
+    "name": "Unauthorized Doctor",
+    "inputs": { "card_id": "04A1B2C3", "doctor_id": 3, "biometric_verified": true, "biometric_mode": "simulated", "backend_online": true },
+    "expected_granted": false,
+    "expected_result": "unauthorized_doctor"
+  },
+  {
+    "scenario": "F",
+    "name": "Backend Unavailable (Fail-Closed)",
+    "inputs": { "card_id": "04A1B2C3", "doctor_id": 1, "biometric_verified": true, "biometric_mode": "simulated", "backend_online": false },
+    "expected_granted": false,
+    "expected_result": "backend_unavailable"
+  }
+]

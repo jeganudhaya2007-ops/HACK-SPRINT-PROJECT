@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" font-family="system-ui, Arial, sans-serif">
+  <rect width="980" height="540" fill="#f8fafc"/>
+  <text x="24" y="34" font-size="20" font-weight="700" fill="#0d2137">GenoSecure Edge Device — Circuit Schematic (Evidenced Design)</text>
+  <text x="24" y="56" font-size="12" fill="#64748b">Derived from genebridge.ino &amp; wokwi/diagram.json · Fingerprint sensor &amp; extra buttons are OPTIONAL / TBD (dashed)</text>
+
+  <!-- ESP32 Center Block -->
+  <rect x="360" y="100" width="240" height="360" rx="12" fill="#0d2137" stroke="#0f172a" stroke-width="2"/>
+  <text x="480" y="132" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">ESP32 DevKit v1</text>
+  <text x="480" y="152" font-size="11" fill="#93c5fd" text-anchor="middle">3.3 V Logic · Wi-Fi + BLE</text>
+
+  <!-- Left Pins -->
+  <text x="374" y="195" font-size="12" fill="#e2e8f0">3V3</text>
+  <text x="374" y="230" font-size="12" fill="#e2e8f0">GND</text>
+  <text x="374" y="275" font-size="12" fill="#e2e8f0">GPIO21 (SDA)</text>
+  <text x="374" y="310" font-size="12" fill="#e2e8f0">GPIO22 (SCL)</text>
+  <text x="374" y="365" font-size="12" fill="#fbbf24">GPIO16 (RX2)*</text>
+  <text x="374" y="400" font-size="12" fill="#fbbf24">GPIO17 (TX2)*</text>
+
+  <!-- Right Pins -->
+  <text x="586" y="195" font-size="12" fill="#e2e8f0" text-anchor="end">GPIO26</text>
+  <text x="586" y="245" font-size="12" fill="#e2e8f0" text-anchor="end">GPIO27</text>
+  <text x="586" y="295" font-size="12" fill="#e2e8f0" text-anchor="end">GPIO25</text>
+  <text x="586" y="355" font-size="12" fill="#e2e8f0" text-anchor="end">GPIO4 (PULLUP)</text>
+  <text x="586" y="405" font-size="12" fill="#e2e8f0" text-anchor="end">GND</text>
+
+  <!-- OLED Block -->
+  <rect x="60" y="95" width="210" height="110" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="165" y="122" font-size="14" font-weight="700" fill="#0c4a6e" text-anchor="middle">SSD1306 OLED</text>
+  <text x="165" y="140" font-size="11" fill="#0369a1" text-anchor="middle">128x64 · I2C 0x3C</text>
+  <text x="165" y="164" font-size="11" fill="#334155" text-anchor="middle">VCC (3V3) · GND · SDA · SCL</text>
+  <text x="165" y="186" font-size="10" fill="#0f766e" text-anchor="middle">Evidenced: code + Wokwi</text>
+
+  <!-- PN532 Block -->
+  <rect x="60" y="225" width="210" height="105" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="165" y="252" font-size="14" font-weight="700" fill="#14532d" text-anchor="middle">PN532 NFC Reader</text>
+  <text x="165" y="270" font-size="11" fill="#15803d" text-anchor="middle">I2C Mode (0x24) · UID Only</text>
+  <text x="165" y="292" font-size="11" fill="#334155" text-anchor="middle">VCC · GND · SDA · SCL</text>
+  <text x="165" y="314" font-size="10" fill="#166534" text-anchor="middle">Evidenced: code (verify board)</text>
+
+  <!-- Optional Fingerprint Block -->
+  <rect x="60" y="350" width="210" height="100" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="165" y="378" font-size="14" font-weight="700" fill="#92400e" text-anchor="middle">Fingerprint Sensor*</text>
+  <text x="165" y="396" font-size="11" fill="#b45309" text-anchor="middle">UART2 (e.g. R307 / AS608)</text>
+  <text x="165" y="418" font-size="11" fill="#78350f" text-anchor="middle">NOT in BoM · SIMULATED</text>
+  <text x="165" y="436" font-size="10" fill="#92400e" text-anchor="middle">*Proposed future pinout (TBD)</text>
+
+  <!-- I2C & Power Lines -->
+  <line x1="270" y1="190" x2="360" y2="190" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="270" y1="226" x2="360" y2="226" stroke="#0f172a" stroke-width="2.5"/>
+  <line x1="270" y1="270" x2="360" y2="270" stroke="#16a34a" stroke-width="2.5"/>
+  <line x1="270" y1="305" x2="360" y2="305" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="270" y1="362" x2="360" y2="362" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4"/>
+  <line x1="270" y1="396" x2="360" y2="396" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4"/>
+
+  <!-- Right Side Components -->
+  <!-- Green LED -->
+  <line x1="600" y1="190" x2="700" y2="190" stroke="#16a34a" stroke-width="2.5"/>
+  <rect x="650" y="178" width="46" height="24" rx="4" fill="#e2e8f0" stroke="#475569"/>
+  <text x="673" y="194" font-size="10" fill="#0f172a" text-anchor="middle">220Ω</text>
+  <circle cx="755" cy="190" r="18" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="840" y="194" font-size="12" font-weight="600" fill="#14532d">Green LED (Granted)</text>
+  <line x1="773" y1="190" x2="800" y2="190" stroke="#0f172a" stroke-width="2"/>
+  <line x1="800" y1="190" x2="800" y2="402" stroke="#0f172a" stroke-width="2"/>
+
+  <!-- Red LED -->
+  <line x1="600" y1="240" x2="737" y2="240" stroke="#dc2626" stroke-width="2.5"/>
+  <rect x="650" y="228" width="46" height="24" rx="4" fill="#e2e8f0" stroke="#475569"/>
+  <text x="673" y="244" font-size="10" fill="#0f172a" text-anchor="middle">220Ω</text>
+  <circle cx="755" cy="240" r="18" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="840" y="244" font-size="12" font-weight="600" fill="#7f1d1d">Red LED (Denied/Error)</text>
+  <line x1="773" y1="240" x2="800" y2="240" stroke="#0f172a" stroke-width="2"/>
+
+  <!-- Buzzer -->
+  <line x1="600" y1="292" x2="725" y2="292" stroke="#ea580c" stroke-width="2.5"/>
+  <rect x="725" y="272" width="60" height="40" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <text x="755" y="296" font-size="11" font-weight="700" fill="#9a3412" text-anchor="middle">Buzzer</text>
+  <text x="840" y="296" font-size="12" font-weight="600" fill="#9a3412">Active Buzzer</text>
+  <line x1="785" y1="292" x2="800" y2="292" stroke="#0f172a" stroke-width="2"/>
+
+  <!-- Push Button -->
+  <line x1="600" y1="352" x2="725" y2="352" stroke="#2563eb" stroke-width="2.5"/>
+  <rect x="725" y="332" width="60" height="40" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="755" y="356" font-size="11" font-weight="700" fill="#1e40af" text-anchor="middle">BTN</text>
+  <text x="840" y="356" font-size="12" font-weight="600" fill="#1e3a8a">Blue Button (SIM Tap)</text>
+  <line x1="785" y1="352" x2="800" y2="352" stroke="#0f172a" stroke-width="2"/>
+
+  <!-- GND Return -->
+  <line x1="600" y1="402" x2="800" y2="402" stroke="#0f172a" stroke-width="2.5"/>
+  <text x="700" y="422" font-size="11" fill="#0f172a" text-anchor="middle">Common Ground Rail (GND)</text>
+
+  <!-- Footer -->
+  <text x="24" y="505" font-size="11" fill="#475569">Power Supply: 5 V >= 1 A USB into ESP32 DevKit VIN/USB. Keep all GPIO signal levels at 3.3 V. Schematic only — verify physical hardware before power-on.</text>
+</svg>
